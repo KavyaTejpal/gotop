@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 )
 
 func check(e error) {
@@ -15,10 +16,6 @@ func check(e error) {
 }
 
 func main() {
-	dat, err := os.ReadFile("/proc/uptime")
-	check(err)
-	fmt.Print(string(dat))
-
 	f, err := os.Open("/proc/uptime")
 	scanner := bufio.NewScanner(f)
 	defer f.Close()
@@ -35,17 +32,23 @@ func main() {
 			procs = append(procs, name)
 		}
 	}
-	fmt.Println(procs)
 	for _, value := range procs {
-		path := filepath.Join("/proc", value, "comm")
+		path := filepath.Join("/proc", value, "status")
 		f, err := os.Open(path)
 		check(err)
 		scanner := bufio.NewScanner(f)
+		var pname, rval string
 		for scanner.Scan() {
-			x := scanner.Text()
-			println(x, "\n")
+			if val := scanner.Text(); strings.Contains(val, "Name") {
+				pname = strings.Fields(val)[1]
+			} else if val := scanner.Text(); strings.Contains(val, "VmRSS") {
+				rval = strings.Fields(val)[1]
+			}
 		}
+
 		defer f.Close()
+		check(err)
+		println(value, "  ", pname, "    ", rval, "\n")
 	}
 
 }

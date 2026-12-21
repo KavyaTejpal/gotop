@@ -1,16 +1,22 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
-	"log"
 	"os"
+	"strings"
 )
 
 func main() {
-	v, err := os.ReadDir("./")
+	f, err := os.Open("/proc/1/status")
 	if err != nil {
-		log.Fatal("error")
+		panic("something wrong")
 	}
-	x := len(v)
-	fmt.Println(v, "\n", x)
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		if strings.Contains(scanner.Text(), "Name") || strings.Contains(scanner.Text(), "VmRSS") {
+			fmt.Println(strings.Fields(scanner.Text())[1])
+		}
+	}
+
 }

@@ -2,9 +2,10 @@ package main
 
 import (
 	"bufio"
-	"fmt"
+	"cmp"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -21,16 +22,8 @@ type procses struct {
 	ram  int
 }
 
-func main() {
-	f, err := os.Open("/proc/uptime")
-	scanner := bufio.NewScanner(f)
-	defer f.Close()
-	line := ""
-	for scanner.Scan() {
-		line += scanner.Text()
-	}
+func getdata() []procses {
 	enteries, err := os.ReadDir("/proc")
-	fmt.Printf("%v            \n", line)
 	procs := []string{}
 	for _, val := range enteries {
 		name := val.Name()
@@ -60,4 +53,8 @@ func main() {
 		proc = append(proc, procses{pid: pid, name: pname, ram: rval})
 	}
 
+	slices.SortFunc(proc, func(a, b procses) int {
+		return cmp.Compare(b.ram, a.ram)
+	})
+	return proc
 }

@@ -15,6 +15,12 @@ func check(e error) {
 	}
 }
 
+type procses struct {
+	pid  int
+	name string
+	ram  int
+}
+
 func main() {
 	f, err := os.Open("/proc/uptime")
 	scanner := bufio.NewScanner(f)
@@ -32,23 +38,26 @@ func main() {
 			procs = append(procs, name)
 		}
 	}
+	proc := []procses{}
 	for _, value := range procs {
 		path := filepath.Join("/proc", value, "status")
 		f, err := os.Open(path)
 		check(err)
 		scanner := bufio.NewScanner(f)
-		var pname, rval string
+		var pname string
+		var rval int
 		for scanner.Scan() {
 			if val := scanner.Text(); strings.Contains(val, "Name") {
 				pname = strings.Fields(val)[1]
 			} else if val := scanner.Text(); strings.Contains(val, "VmRSS") {
-				rval = strings.Fields(val)[1]
+				rval, err = strconv.Atoi(strings.Fields(val)[1])
+				check(err)
 			}
 		}
-
 		defer f.Close()
+		pid, err := strconv.Atoi(value)
 		check(err)
-		println(value, "  ", pname, "    ", rval, "\n")
+		proc = append(proc, procses{pid: pid, name: pname, ram: rval})
 	}
 
 }

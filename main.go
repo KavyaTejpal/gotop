@@ -11,28 +11,54 @@ type model struct {
 	highlight int
 }
 
-func (m model) Init() tea.Cmd {
-
+func initialModel() model {
 	return model{
 		proc:      getdata(),
 		highlight: 0,
 	}
 }
 
+func (m model) Init() tea.Cmd {
+	return nil
+}
+
 func (m model) View() tea.View {
-	// s:= ""
-	// for index,val := range len(m.proc){
-	// 	s+= fmt.Sprintf()
-	return tea.NewView(fmt.Sprint(m.highlight, m.proc[0].name, m.proc[0].pid, m.proc[0].ram))
+	s := ""
+	for i := 0; i < 10; i++ {
+		c := " "
+		if i == m.highlight {
+			c = ">"
+		}
+
+		s += fmt.Sprintf("[%s] %d %s %d \n", c, m.proc[i].pid, m.proc[i].name, m.proc[i].ram)
+	}
+	return tea.NewView(s)
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
+		switch msg.String() {
+		case "q", "ctrl+c":
+			return m, tea.Quit
 
+		case "up", "k":
+			if m.highlight > 0 {
+				m.highlight--
+			}
+
+		case "down", "j":
+			if m.highlight < 9 {
+				m.highlight++
+			}
+		}
+	}
+
+	return m, nil
 }
 
 func main() {
-	l := getdata()
-	p := tea.NewProgram()
+	p := tea.NewProgram(initialModel())
 	if _, teaErr := p.Run(); teaErr != nil {
 		panic(teaErr)
 	}

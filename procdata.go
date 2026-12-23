@@ -57,4 +57,5 @@ func getdata() []procses {
 		return cmp.Compare(b.ram, a.ram)
 	})
 	return proc
+
 }
